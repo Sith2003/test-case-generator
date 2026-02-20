@@ -60,37 +60,38 @@ export async function verifyPassword(
 export async function seedUsers(): Promise<void> {
   const users = await getAllUsers();
 
-  const seeds: Array<{ email: string; name: string; password: string; role: Role }> = [
+  const seeds: Array<{ email: string | undefined; name: string | undefined; password: string | undefined; role: Role | undefined }> = [
     {
-      email: process.env.ADMIN_EMAIL ?? "admin@example.com",
-      name: "Admin",
-      password: process.env.ADMIN_PASSWORD ?? "admin",
-      role: "Admin",
+      email: process.env.ADMIN_EMAIL,
+      name: process.env.ADMIN_NAME,
+      password: process.env.ADMIN_PASSWORD,
+      role: process.env.ADMIN_ROLE as Role | undefined,
     },
     {
-      email: process.env.MANAGER_EMAIL ?? "manager@example.com",
-      name: "Manager",
-      password: process.env.MANAGER_PASSWORD ?? "manager",
-      role: "Manager",
+      email: process.env.MANAGER_EMAIL,
+      name: process.env.MANAGER_NAME,
+      password: process.env.MANAGER_PASSWORD,
+      role: process.env.MANAGER_ROLE as Role | undefined,
     },
     {
-      email: process.env.DEVELOPER_EMAIL ?? "developer@example.com",
-      name: "Developer",
-      password: process.env.DEVELOPER_PASSWORD ?? "developer",
-      role: "Developer",
+      email: process.env.DEVELOPER_EMAIL,
+      name: process.env.DEVELOPER_NAME,
+      password: process.env.DEVELOPER_PASSWORD,
+      role: process.env.DEVELOPER_ROLE as Role | undefined,
     },
     {
-      email: process.env.QA_EMAIL ?? "qa@example.com",
-      name: "QA Engineer",
-      password: process.env.QA_PASSWORD ?? "qa",
-      role: "QA",
+      email: process.env.QA_EMAIL,
+      name: process.env.QA_NAME,
+      password: process.env.QA_PASSWORD,
+      role: process.env.QA_ROLE as Role | undefined,
     },
   ];
 
   let changed = false;
   for (const seed of seeds) {
+    if (!seed.email || !seed.password || !seed.name || !seed.role) continue;
     const exists = users.find(
-      (u) => u.email.toLowerCase() === seed.email.toLowerCase(),
+      (u) => u.email.toLowerCase() === seed.email!.toLowerCase(),
     );
     if (!exists) {
       users.push(await createUser(seed.email, seed.name, seed.password, seed.role));
