@@ -1,3 +1,22 @@
+export type Role = "Admin" | "Manager" | "QA" | "Developer";
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  passwordHash: string;
+  role: Role;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Session {
+  userId: string;
+  email: string;
+  name: string;
+  role: Role;
+}
+
 export type Priority = "Critical" | "High" | "Medium" | "Low";
 
 export type TestType =

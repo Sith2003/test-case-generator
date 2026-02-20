@@ -4,11 +4,17 @@ import { v4 as uuidv4 } from "uuid";
 import { getModel } from "@/lib/openai";
 import { SYSTEM_PROMPT, buildUserPrompt } from "@/lib/prompts";
 import { generateRequestSchema, generatedTestCasesSchema } from "@/lib/schemas";
+import { getSession } from "@/lib/auth";
 import type { TestCase } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  const session = await getSession();
+  if (!session || (session.role !== "QA" && session.role !== "Admin")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
 

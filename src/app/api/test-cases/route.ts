@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAll, save } from "@/lib/storage";
 import { testCaseSchema } from "@/lib/schemas";
+import { getSession } from "@/lib/auth";
 import type { TestCase } from "@/types";
 import { z } from "zod";
 
@@ -42,6 +43,11 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const session = await getSession();
+  if (!session || (session.role !== "QA" && session.role !== "Admin")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
 
